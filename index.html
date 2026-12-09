@@ -38,6 +38,10 @@
       color: white;
       border: none;
       border-radius: 6px;
+      cursor: pointer;
+    }
+    button.hapus {
+      background: #c0392b;
     }
     table {
       width: 100%;
@@ -58,36 +62,96 @@
   <div class="kartu">
     <h2>Tambah Penjualan</h2>
     <label>Nama barang</label>
-    <input type="text" placeholder="Contoh: Kopi susu">
+    <input type="text" id="barang" placeholder="Contoh: Kopi susu">
     <label>Jumlah terjual</label>
-    <input type="number" placeholder="Contoh: 3">
+    <input type="number" id="jumlah" placeholder="Contoh: 3">
     <label>Harga satuan (Rp)</label>
-    <input type="number" placeholder="Contoh: 10000">
-    <button>Simpan</button>
-    <p><small>Catatan: tombol ini belum menyimpan data. Fitur simpan dibuat di versi berikutnya.</small></p>
+    <input type="number" id="harga" placeholder="Contoh: 10000">
+    <button onclick="simpan()">Simpan</button>
+    <button class="hapus" onclick="hapusSemua()">Hapus Semua Data</button>
   </div>
 
   <div class="kartu">
-    <h2>Penjualan Hari Ini (contoh)</h2>
+    <h2>Penjualan Hari Ini</h2>
     <table>
-      <tr>
-        <th>Barang</th>
-        <th>Jumlah</th>
-        <th>Total</th>
-      </tr>
-      <tr>
-        <td>Kopi susu</td>
-        <td>3</td>
-        <td>Rp 30.000</td>
-      </tr>
-      <tr>
-        <td>Roti bakar</td>
-        <td>2</td>
-        <td>Rp 24.000</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Barang</th>
+          <th>Jumlah</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="isiTabel"></tbody>
     </table>
-    <p><strong>Total hari ini: Rp 54.000</strong></p>
+    <p><strong>Total hari ini: <span id="totalSemua">Rp 0</span></strong></p>
   </div>
+
+  <script>
+    // Ambil data lama dari penyimpanan browser (localStorage).
+    // Kalau belum ada, mulai dengan daftar kosong [].
+    let daftarPenjualan = JSON.parse(localStorage.getItem("penjualan")) || [];
+
+    // Mengubah angka jadi format rupiah, contoh: 54000 -> "Rp 54.000"
+    function rupiah(angka) {
+      return "Rp " + angka.toLocaleString("id-ID");
+    }
+
+    // Menggambar ulang isi tabel dan menghitung total
+    function tampilkan() {
+      let isiTabel = document.getElementById("isiTabel");
+      isiTabel.innerHTML = ""; // kosongkan tabel dulu
+      let total = 0;
+
+      for (let item of daftarPenjualan) {
+        let subtotal = item.jumlah * item.harga;
+        total = total + subtotal;
+
+        // Buat satu baris tabel untuk barang ini
+        let baris = document.createElement("tr");
+        baris.innerHTML =
+          "<td></td><td>" + item.jumlah + "</td><td>" + rupiah(subtotal) + "</td>";
+        baris.cells[0].textContent = item.barang; // nama barang ditulis aman
+        isiTabel.appendChild(baris);
+      }
+
+      document.getElementById("totalSemua").textContent = rupiah(total);
+    }
+
+    // Dijalankan saat tombol Simpan diklik
+    function simpan() {
+      let barang = document.getElementById("barang").value.trim();
+      let jumlah = Number(document.getElementById("jumlah").value);
+      let harga = Number(document.getElementById("harga").value);
+
+      // Cek isian: semua harus diisi dan angkanya lebih dari 0
+      if (barang === "" || jumlah <= 0 || harga <= 0) {
+        alert("Isi nama barang, jumlah, dan harga dengan benar ya.");
+        return;
+      }
+
+      // Tambahkan ke daftar, lalu simpan ke browser
+      daftarPenjualan.push({ barang: barang, jumlah: jumlah, harga: harga });
+      localStorage.setItem("penjualan", JSON.stringify(daftarPenjualan));
+
+      // Kosongkan form dan perbarui tabel
+      document.getElementById("barang").value = "";
+      document.getElementById("jumlah").value = "";
+      document.getElementById("harga").value = "";
+      tampilkan();
+    }
+
+    // Dijalankan saat tombol Hapus Semua Data diklik
+    function hapusSemua() {
+      if (confirm("Yakin hapus semua catatan penjualan?")) {
+        daftarPenjualan = [];
+        localStorage.removeItem("penjualan");
+        tampilkan();
+      }
+    }
+
+    // Saat halaman pertama dibuka, langsung tampilkan data yang tersimpan
+    tampilkan();
+  </script>
 
 </body>
 </html>
