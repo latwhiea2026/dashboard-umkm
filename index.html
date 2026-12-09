@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard UMKM</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      margin: 0;
+      padding: 16px;
+    }
+    h1 {
+      color: #1a7f5a;
+    }
+    .kartu {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px;
+      width: 100%;
+      background: #1a7f5a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.hapus {
+      background: #c0392b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dashboard UMKM</h1>
+  <p>Catatan penjualan harian toko kecil.</p>
+
+  <div class="kartu">
+    <h2>Tambah Penjualan</h2>
+    <label>Nama barang</label>
+    <input type="text" id="barang" placeholder="Contoh: Kopi susu">
+    <label>Jumlah terjual</label>
+    <input type="number" id="jumlah" placeholder="Contoh: 3">
+    <label>Harga satuan (Rp)</label>
+    <input type="number" id="harga" placeholder="Contoh: 10000">
+    <button onclick="simpan()">Simpan</button>
+    <button class="hapus" onclick="hapusSemua()">Hapus Semua Data</button>
+  </div>
+
+  <div class="kartu">
+    <h2>Penjualan Hari Ini</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Barang</th>
+          <th>Jumlah</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="isiTabel"></tbody>
+    </table>
+    <p><strong>Total hari ini: <span id="totalSemua">Rp 0</span></strong></p>
+  </div>
+
+  <script>
+    // Ambil data lama dari penyimpanan browser (localStorage).
+    // Kalau belum ada, mulai dengan daftar kosong [].
+    let daftarPenjualan = JSON.parse(localStorage.getItem("penjualan")) || [];
+
+    // Mengubah angka jadi format rupiah, contoh: 54000 -> "Rp 54.000"
+    function rupiah(angka) {
+      return "Rp " + angka.toLocaleString("id-ID");
+    }
+
+    // Menggambar ulang isi tabel dan menghitung total
+    function tampilkan() {
+      let isiTabel = document.getElementById("isiTabel");
+      isiTabel.innerHTML = ""; // kosongkan tabel dulu
+      let total = 0;
+
+      for (let item of daftarPenjualan) {
+        let subtotal = item.jumlah * item.harga;
+        total = total + subtotal;
+
+        // Buat satu baris tabel untuk barang ini
+        let baris = document.createElement("tr");
+        baris.innerHTML =
+          "<td></td><td>" + item.jumlah + "</td><td>" + rupiah(subtotal) + "</td>";
+        baris.cells[0].textContent = item.barang; // nama barang ditulis aman
+        isiTabel.appendChild(baris);
+      }
+
+      document.getElementById("totalSemua").textContent = rupiah(total);
+    }
+
+    // Dijalankan saat tombol Simpan diklik
+    function simpan() {
+      let barang = document.getElementById("barang").value.trim();
+      let jumlah = Number(document.getElementById("jumlah").value);
+      let harga = Number(document.getElementById("harga").value);
+
+      // Cek isian: semua harus diisi dan angkanya lebih dari 0
+      if (barang === "" || jumlah <= 0 || harga <= 0) {
+        alert("Isi nama barang, jumlah, dan harga dengan benar ya.");
+        return;
+      }
+
+      // Tambahkan ke daftar, lalu simpan ke browser
+      daftarPenjualan.push({ barang: barang, jumlah: jumlah, harga: harga });
+      localStorage.setItem("penjualan", JSON.stringify(daftarPenjualan));
+
+      // Kosongkan form dan perbarui tabel
+      document.getElementById("barang").value = "";
+      document.getElementById("jumlah").value = "";
+      document.getElementById("harga").value = "";
+      tampilkan();
+    }
+
+    // Dijalankan saat tombol Hapus Semua Data diklik
+    function hapusSemua() {
+      if (confirm("Yakin hapus semua catatan penjualan?")) {
+        daftarPenjualan = [];
+        localStorage.removeItem("penjualan");
+        tampilkan();
+      }
+    }
+
+    // Saat halaman pertama dibuka, langsung tampilkan data yang tersimpan
+    tampilkan();
+  </script>
+
+</body>
+</html>
