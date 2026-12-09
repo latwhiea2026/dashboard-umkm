@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard UMKM</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+      margin: 0;
+      padding: 16px;
+    }
+    h1 {
+      color: #1a7f5a;
+    }
+    .kartu {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-top: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px;
+      width: 100%;
+      background: #1a7f5a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Dashboard UMKM</h1>
+  <p>Catatan penjualan harian toko kecil.</p>
+
+  <div class="kartu">
+    <h2>Tambah Penjualan</h2>
+    <label>Nama barang</label>
+    <input type="text" placeholder="Contoh: Kopi susu">
+    <label>Jumlah terjual</label>
+    <input type="number" placeholder="Contoh: 3">
+    <label>Harga satuan (Rp)</label>
+    <input type="number" placeholder="Contoh: 10000">
+    <button>Simpan</button>
+    <p><small>Catatan: tombol ini belum menyimpan data. Fitur simpan dibuat di versi berikutnya.</small></p>
+  </div>
+
+  <div class="kartu">
+    <h2>Penjualan Hari Ini (contoh)</h2>
+    <table>
+      <tr>
+        <th>Barang</th>
+        <th>Jumlah</th>
+        <th>Total</th>
+      </tr>
+      <tr>
+        <td>Kopi susu</td>
+        <td>3</td>
+        <td>Rp 30.000</td>
+      </tr>
+      <tr>
+        <td>Roti bakar</td>
+        <td>2</td>
+        <td>Rp 24.000</td>
+      </tr>
+    </table>
+    <p><strong>Total hari ini: Rp 54.000</strong></p>
+  </div>
+
+</body>
+</html>
